@@ -1,0 +1,64 @@
+\documentclass[12pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage[letterpaper,margin=1in]{geometry}
+\usepackage{amsmath,amssymb,setspace}
+\usepackage[hidelinks]{hyperref}
+\onehalfspacing
+
+\title{Supplemental Appendix: Representation Multiplicity in Causal Forests}
+\author{Yi Niu}
+\date{}
+
+\begin{document}
+\maketitle
+
+\section{Simulation Settings and Path Diagnostics}
+
+The simulations in Table~1 of the paper use \texttt{grf} 2.4.0, 2,000 trees per fit, a sample fraction of one half, and an honesty fraction of one half. With \(M\) input columns, I compare fixed \texttt{mtry} of 2, the \texttt{grf} default \(\min\{\lceil\sqrt M\rceil+20,M\}\), and the one-third rule \(\lfloor M/3\rfloor\). At multiplicities \(c=5,10,40,400\), the default counts are \(10,15,27,41\) and the one-third counts are \(3,5,15,135\). I cross these settings with minimum node sizes 5, 10, and 20. Class sampling applies the same \texttt{mtry} rules to the six split classes.
+
+At \(c=5,10,40\), the one-third rule sets \texttt{mtry} below its default and the fits disagree more often. At \(c=400\) and default \texttt{mtry}, raising the minimum node size from five to twenty reduces the average realized path length from about 6.8 to 4.0 splits. The share of paths using the covariate entered once falls from 45.8 to 30.0 percent in \(R_1\) and from 48.6 to 33.8 percent in \(R_2\). Disagreement rises from 40.0 to 47.7 percent. The two mean squared errors increase from 0.1533 and 0.1699 to 0.1882 and 0.2227. In the no-repetition fit under the same default, mean squared error instead falls from 0.0312 to 0.0282. The path summaries use 32 prespecified trees and 128 prespecified evaluation points per fit after honesty pruning.
+
+\section{Job-Training Replication Details}
+
+The comparison samples contain 357 observations for NSW, 912 for PSID, and 6,089 for CPS. With the original column lists and replication environment, the all-column fits reproduce eight of the nine published average treatment effects on the treated (ATETs) and all nine reported standard errors to two decimal places. The CPS specification 3 ATET differs by one cent.
+
+In specifications 1 and 2, the equivalent pairs include age, education, 1974 earnings, and 1975 earnings and their squares. Specifications 1 and 2 start with 24 and 30 columns, respectively. The reduced and class-sampled inputs contain 19 and 25 columns or groups in NSW and CPS, and 20 and 26 in PSID. Recomputing \texttt{mtry} under the one-third rule gives 6 and 8; the fixed reductions use the all-column values of 8 and 10. In specification 3 the full input contains 344 columns. The reduced and class-sampled inputs contain 336 columns or groups; those fits use \texttt{mtry} of 112 and the fixed reduction uses 114. The reduced fits keep the original values. For class sampling in specification 3, I give the known variable pairs identical ranks before forming and sorting groups.
+
+All fits use Intel R 4.0.3 and the historical \texttt{randomForest} 4.6-14 binary, with 1,000 trees, bootstrap sampling, minimum node size five, and five folds. The paired fits use seed 1. Seed benchmarks hold the folds and full column list fixed and compare seed 1 with forest seeds 2--5. Table~2 of the paper reports the mean and maximum absolute ATET change and sign-reversal rate from those comparisons.
+
+For specifications 1 and 2, the one comparison for which the sign-reversal rate does not exceed the largest seed benchmark is NSW specification 2 at fixed \texttt{mtry}. Absolute ATET changes range from 3 to 143 dollars and all ATET estimates remain positive. In specification 3, absolute changes run from 4 to 54 dollars. The canonical matrices coincide after column permutation, sign reversal, and duplicate addition. Relative to the original all-column forest, class sampling changes individual contrast signs for 2.0--11.9 percent of observations. This is a comparison across algorithms; the sign-reversal rate between the two class-sampled representations is zero.
+
+The \href{https://github.com/YiNiu-bot/representation-multiplicity-causal-forests}{replication repository} provides code and implementation details.
+
+\clearpage
+\section{Random Forests in the Top Five Economics Journals}
+
+I searched for papers published in AER, Econometrica, JPE, QJE and REStud from 1 January 2021 to 13 December 2026. If a paper had an online publication date, this was used, with the date of the relevant issue as a fallback. The search was carried out on 3,154 DOIs, using titles and, where available, abstracts and lists of references. I also searched the articles, online appendices and replication files I could obtain.
+
+Of the 183 articles examined in detail, 66 involved fitting at least one random forest. This included using random forests as benchmarks and to estimate nuisance parameters. A citation to the method or the use of predictions from another study did not by itself qualify a paper for inclusion.
+
+For each of the 66 articles, I asked whether two non-constant covariates inducing identical splits had been supplied to the same forest. As well as variables such as age and age$^2$, this would include pairs of dummy variables indicating mutually exclusive and exhaustive outcomes, since reversing left and right would not alter the resulting groups. If I was able to construct the relevant training samples, I checked for identical or reversed ranks, preserving ties. The mere existence of such variables in an available data set was not sufficient, as they may not both have been supplied to a common random forest.
+
+Results are shown in Table~\ref{tab:rf_audit}. I could establish that at least one such pair entered the same forest in 8 papers (7 empirical applications and 1 simulation). I found no pairs in the samples examined for 19 further papers. For 3 of these 19 papers I reconstructed the sample from the released data but could not verify that it was the one used by the authors.
+
+The denominator of 40 excludes 26 papers for which the main difficulty was access to the data. For 13 of the 40 papers I was unable to identify the training sample with certainty, or to determine which covariates were included together in any given random forest. Thus at least 8 of the 40 papers (20\%) included such a pair in the same forest. The count alone tells us nothing about how much, if at all, the estimates would change if one of the two variables were omitted.
+
+\begin{table}[htbp]
+\centering
+\caption{Evidence of representation multiplicity in random forests}
+\label{tab:rf_audit}
+\begin{tabular}{@{}lr@{}}
+\hline
+Finding & Papers \\
+\hline
+Split-equivalent predictors in the same forest & 8 \\
+No such pair in the samples examined & 19 \\
+Inconclusive for other reasons & 13 \\
+Restricted data as the main obstacle to verification & 26 \\
+\hline
+Total & 66 \\
+\hline
+\end{tabular}
+\end{table}
+
+\end{document}
